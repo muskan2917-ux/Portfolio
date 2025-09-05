@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Muskan Kumari — Portfolio</title>
+  <style>
+    /* ----------------- Reset & Base ----------------- */
+    :root{
+      --bg1: #0f1724;      /* deep navy */
+      --bg2: #07122b;      /* darker navy */
+      --accent1: #4fd1c5;  /* teal */
+      --accent2: #7c5cff;  /* purple */
+      --glass: rgba(255,255,255,0.06);
+      --glass-2: rgba(255,255,255,0.04);
+      --text: #e6eef8;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{
+      font-family: Inter, "Segoe UI", Roboto, system-ui, -apple-system, "Helvetica Neue", Arial;
+      color:var(--text);
+      background: linear-gradient(160deg,var(--bg1) 0%, var(--bg2) 60%);
+      overflow-x:hidden;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding-top:72px; /* header space */
+    }
+
+    /* ----------------- Background Layer (bubbles + cubes) ----------------- */
+    .bg-layer{
+      position:fixed;
+      inset:0;
+      z-index:0;
+      pointer-events:none; /* allow clicks through */
+      overflow:hidden;
+      transform:translateZ(0);
+    }
+
+    /* -- soft grain overlay for depth -- */
+    .bg-layer::after{
+      content:"";
+      position:absolute; inset:0;
+      background: radial-gradient(circle at 10% 10%, rgba(255,255,255,0.02), transparent 8%),
+                  radial-gradient(circle at 90% 90%, rgba(255,255,255,0.01), transparent 10%);
+      mix-blend-mode:overlay;
+      opacity:0.9;
+      z-index:3;
+    }
+
+    /* ---------- Floating Bubbles ---------- */
+    .bubbles{
+      position:absolute; inset:0;
+      z-index:1;
+    }
+    .bubble{
+      position:absolute;
+      border-radius:999px;
+      background: linear-gradient(135deg, rgba(127,90,255,0.20), rgba(79,209,197,0.14));
+      box-shadow: 0 6px 30px rgba(10,15,30,0.45), inset 0 1px 6px rgba(255,255,255,0.02);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      will-change: transform, opacity;
+      opacity: 0.95;
+      mix-blend-mode: screen;
+      animation: floatUp linear infinite;
+    }
+    /* bubble instances (size, pos, duration, delay) */
+    .b1{width:220px;height:220px;left:8%;bottom:-120px;animation-duration:22s;animation-delay:0s;}
+    .b2{width:140px;height:140px;left:28%;bottom:-80px;animation-duration:18s;animation-delay:2s;opacity:0.9}
+    .b3{width:320px;height:320px;left:62%;bottom:-160px;animation-duration:30s;animation-delay:4s;opacity:0.9}
+    .b4{width:80px;height:80px;left:82%;bottom:-40px;animation-duration:14s;animation-delay:1s;opacity:0.85}
+    .b5{width:110px;height:110px;left:45%;bottom:-70px;animation-duration:20s;animation-delay:3s;opacity:0.92}
+
+    @keyframes floatUp{
+      0% { transform: translateY(0) scale(1) rotate(0deg); opacity:0.95; }
+      40% { transform: translateY(-25vh) scale(1.03) rotate(12deg); opacity:1; }
+      70% { transform: translateY(-46vh) scale(0.98) rotate(-6deg); opacity:0.9; }
+      100% { transform: translateY(-90vh) scale(0.96) rotate(6deg); opacity:0.0; }
+    }
+
+    /* subtle inner gloss for bubbles using pseudo element */
+    .bubble::before{
+      content:"";
+      position:absolute; left:8%; top:10%;
+      width:60%; height:40%; border-radius:50%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.02));
+      filter: blur(8px);
+      transform: translateZ(0);
+    }
+
+    /* ---------- 3D Cubes (subtle, behind bubbles) ---------- */
+    .cubes{
+      position:absolute; inset:0; z-index:0; transform-style:preserve-3d;
+    }
+    .cube{
+      position:absolute;
+      width:80px; height:80px;
+      transform-style:preserve-3d;
+      opacity:0.12;
+      filter: blur(0.5px);
+      animation: cubeFloat linear infinite;
+      will-change: transform, opacity;
+    }
+    .cube .face{
+      position:absolute; inset:0; display:block;
+      background: linear-gradient(135deg, rgba(124,92,255,0.18), rgba(79,209,197,0.12));
+      border-radius:6px;
+      box-shadow: 0 8px 30px rgba(8,10,20,0.45);
+    }
+    /* cube positions & timings */
+    .c1{left:10%;top:8%;transform:translateZ(-40px) rotateX(30deg) rotateY(10deg); animation-duration:24s; animation-delay:0s;}
+    .c2{left:75%;top:18%;transform:translateZ(-30px) rotateX(15deg) rotateY(-20deg); animation-duration:20s; animation-delay:2s;}
+    .c3{left:48%;top:6%;transform:translateZ(-60px) rotateX(10deg) rotateY(30deg); animation-duration:28s; animation-delay:4s;}
+    .c4{left:30%;top:30%;transform:translateZ(-20px) rotateX(-12deg) rotateY(6deg); animation-duration:18s; animation-delay:1s;}
+
+    @keyframes cubeFloat{
+      0% { transform: translateY(0) rotateX(10deg) rotateY(0deg) translateZ(-40px); opacity:0.12; }
+      50% { transform: translateY(-18vh) rotateX(30deg) rotateY(45deg) translateZ(-60px); opacity:0.16; }
+      100% { transform: translateY(-36vh) rotateX(15deg) rotateY(90deg) translateZ(-40px); opacity:0.10; }
+    }
+
+    /* ----------------- Foreground Content ----------------- */
+    header{
+      position:fixed; top:0; left:0; right:0; height:72px;
+      padding:12px 28px;
+      display:flex; align-items:center; justify-content:space-between;
+      z-index:10;
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      border-bottom:1px solid rgba(255,255,255,0.04);
+      backdrop-filter: blur(6px);
+    }
+    header .brand{font-weight:700; letter-spacing:0.4px; font-size:1rem;}
+    nav a{ color:var(--text); text-decoration:none; font-weight:600; margin-left:18px; opacity:0.95 }
+    nav a:hover{ color:var(--accent1) }
+
+    main{position:relative; z-index:5; min-height:calc(100vh - 72px)}
+
+    .section { padding:40px 20px; display:flex; justify-content:center; align-items:flex-start; }
+    .container { width:min(1100px,94%); margin:0 auto; }
+
+    /* Hero */
+    #hero { padding-top:40px; padding-bottom:36px; text-align:left; display:flex; align-items:center; }
+    .hero-left{flex:1; padding-right:28px;}
+    .hero-title{font-size:clamp(1.6rem,4.5vw,2.6rem); margin-bottom:10px; font-weight:800; line-height:1.02}
+    .hero-desc{color:rgba(230,238,248,0.92); font-size:1rem; margin-bottom:18px}
+    .cta-group{display:flex; gap:12px; align-items:center}
+    .btn{
+      display:inline-block; padding:10px 16px; border-radius:10px; font-weight:700; text-decoration:none;
+      background: linear-gradient(90deg,var(--accent1), var(--accent2));
+      color:#021018; box-shadow: 0 8px 30px rgba(16,24,40,0.45);
+      transition: transform .18s ease, box-shadow .18s;
+    }
+    .btn:hover{ transform: translateY(-4px); box-shadow: 0 14px 50px rgba(16,24,40,0.55); }
+
+    /* quick profile card */
+    .profile{
+      width:320px; flex-shrink:0;
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+      border:1px solid rgba(255,255,255,0.04);
+      padding:18px; border-radius:12px;
+      box-shadow: 0 10px 30px rgba(8,10,20,0.5);
+    }
+    .avatar{
+      width:84px;height:84px;border-radius:14px;background:linear-gradient(180deg,var(--accent2),var(--accent1));
+      display:block;margin-bottom:12px;
+    }
+    .muted{ color:rgba(230,238,248,0.78); font-size:0.95rem }
+
+    /* Sections smaller heights so page feels compact */
+    .section-compact { padding-top:28px; padding-bottom:28px; }
+    h2.section-title{ font-size:1.25rem; margin-bottom:12px; font-weight:800; color:var(--text) }
+    p.lead{ color:rgba(230,238,248,0.9); margin-bottom:12px; line-height:1.6 }
+
+    /* skills */
+    .skills-grid{ display:flex; flex-wrap:wrap; gap:10px; margin-top:6px }
+    .skill-pill{ padding:8px 12px; border-radius:999px; background:var(--glass); font-weight:700; color:var(--text); font-size:0.92rem; }
+
+    /* projects grid */
+    .projects-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:14px; margin-top:12px }
+    .proj{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      padding:14px; border-radius:10px; border:1px solid rgba(255,255,255,0.04);
+    }
+    .proj h3{ font-size:1rem; margin-bottom:8px }
+    .proj p{ font-size:0.92rem; color:rgba(230,238,248,0.9) }
+    .proj a{ display:inline-block; margin-top:10px; text-decoration:none; font-weight:800; padding:8px 12px; border-radius:999px; background:rgba(124,92,255,0.95); color:#fff }
+
+    /* contact */
+    .contact-list{ display:flex; gap:12px; flex-wrap:wrap; margin-top:10px }
+    .contact-list a{ text-decoration:none; padding:8px 12px; background:var(--glass-2); border-radius:8px; color:var(--text); font-weight:700 }
+
+    /* footer */
+    footer{ padding:18px 20px; text-align:center; color:rgba(230,238,248,0.7); font-size:0.9rem; margin-top:18px }
+
+    /* responsive */
+    @media (max-width:920px){
+      #hero{ flex-direction:column; gap:18px; align-items:stretch }
+      .hero-left{ padding-right:0 }
+      .profile{ width:100% }
+      header nav a{ display:none } /* simplified header on small screens */
+    }
+    @media (max-width:420px){
+      .hero-title{ font-size:1.5rem }
+      .btn{ padding:10px 12px; font-size:0.95rem }
+    }
+
+    /* ---------------- Accessibility / Performance Hints ---------------- */
+    /* Make animations less intense for users who prefer reduced motion */
+    @media (prefers-reduced-motion: reduce){
+      .bubble, .cube { animation: none !important; opacity: 0.08; }
+      .btn{ transition:none }
+    }
+  </style>
+</head>
+<body>
+  <!-- Animated background layer -->
+  <div class="bg-layer" aria-hidden="true">
+    <div class="bubbles" role="presentation">
+      <div class="bubble b1"></div>
+      <div class="bubble b2"></div>
+      <div class="bubble b3"></div>
+      <div class="bubble b4"></div>
+      <div class="bubble b5"></div>
+    </div>
+
+    <div class="cubes" role="presentation">
+      <!-- cube faces are simple single-face boxes (enough for subtle 3D feel) -->
+      <div class="cube c1"><span class="face"></span></div>
+      <div class="cube c2"><span class="face"></span></div>
+      <div class="cube c3"><span class="face"></span></div>
+      <div class="cube c4"><span class="face"></span></div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">Muskan Kumari</div>
+    <nav aria-label="Main navigation">
+      <a href="#about">About</a>
+      <a href="#skills">Skills</a>
+      <a href="#projects">Projects</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section id="hero" class="section container">
+      <div class="hero-left">
+        <h1 class="hero-title">Hi — I'm Muskan Kumari</h1>
+        <p class="hero-desc">A fresher engineering student with strong fundamentals in programming and a passion for building elegant solutions. I love learning, solving problems, and collaborating on meaningful projects.</p>
+        <div class="cta-group">
+          <a class="btn" href="#projects">View Projects</a>
+          <a class="btn" href="mailto:your.email@example.com" style="background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--text)">Get in touch</a>
+        </div>
+      </div>
+
+      <aside class="profile" aria-label="Profile card">
+        <div class="avatar" aria-hidden="true"></div>
+        <div style="margin-bottom:8px"><strong style="font-size:1.02rem">Muskan Kumari</strong></div>
+        <div class="muted" style="margin-bottom:10px">Fresher • Engineering Student</div>
+        <div class="muted" style="font-size:0.92rem">Location: India<br>Open to internships & collaborative projects</div>
+      </aside>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="section section-compact">
+      <div class="container">
+        <h2 class="section-title">About Me</h2>
+        <p class="lead">I am an engineering undergraduate with a focus on software fundamentals, algorithmic problem solving, and building reliable applications. I enjoy learning new technologies and applying them in hands-on projects that solve real problems.</p>
+      </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section id="skills" class="section section-compact" aria-labelledby="skills-heading">
+      <div class="container">
+        <h2 id="skills-heading" class="section-title">Skills</h2>
+        <div class="skills-grid">
+          <div class="skill-pill">C / C++</div>
+          <div class="skill-pill">Python</div>
+          <div class="skill-pill">HTML &amp; CSS</div>
+          <div class="skill-pill">JavaScript</div>
+          <div class="skill-pill">Data Structures</div>
+          <div class="skill-pill">Problem Solving</div>
+          <div class="skill-pill">Teamwork</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="projects" class="section section-compact">
+      <div class="container">
+        <h2 class="section-title">Projects</h2>
+        <div class="projects-grid">
+          <!--3d animation-->
+          <article class="proj" aria-labelledby="p1">
+            <h3 id="p1">A-Frame Object Manipulation</h3>
+            <p>Interactive VR training for manipulating object position, rotation, and scale in A-Frame for scenario-based learning.</p>
+            <a href="task1.html" target="_blank" rel="noopener">Open Project</a>
+          </article>
+          <!--Shape with images-->
+         <article class="proj" aria-labelledby="p1">
+            <h3 id="p1">A frame Animation object</h3>
+            <p>Interactive virtual representation of object position, rotation, and scale in A-Frame for scenario-based learning.</p>
+            <a href="task2.html" target="_blank" rel="noopener">Open Project</a>
+          </article>
+
+          <!--360 video-->
+          <article class="proj" aria-labelledby="p1">
+            <h3 id="p1">360 degree video</h3>
+            <p>A 360 degree view video from a sky and it's visual representation which show a video from an angle in 360 view.</p>
+            <a href="task3.html" target="_blank" rel="noopener">Open Project</a>
+          </article>
+
+          <!--Environment-->
+          <article class="proj" aria-labelledby="p1">
+            <h3 id="p1">A 3D Environment view</h3>
+            <p>A view of our surrounding environment which we can see in 3 dimensional with the angle of 360 degree.</p>
+            <a href="task4.html" target="_blank" rel="noopener">Open Project</a>
+          </article>
+
+          <article class="proj" aria-labelledby="p1">
+            <h3 id="p1">Camera view</h3>
+            <p>A Camera view of our surrounding in which we can see our 3 dimensional view properly with the angle of 360 degree.</p>
+            <a href="task5.html" target="_blank" rel="noopener">Open Project</a>
+          </article>
+
+        
+          <!-- add more project cards as needed -->
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="section section-compact">
+      <div class="container">
+        <h2 class="section-title">Contact</h2>
+        <p class="lead">Want to work together or ask about my projects? Send me a message — I typically reply quickly.</p>
+        <div class="contact-list" role="list">
+          <a role="listitem" href="mailto:kumarimuskan2917@gmail.com">Email</a>
+          <a role="listitem" href="https://www.linkedin.com/in/muskan-kumari-9a554029a?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app" target="_blank" rel="noopener">LinkedIn</a>
+          <a role="listitem" href="https://github.com/muskan2917-ux" target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      © 2025 Muskan Kumari — Built with HTML &amp; CSS
+    </footer>
+  </main>
+
+  <!-- ====== Notes ======
+       • Replace hrefs (email/linkedin/github/project) with your real links.
+       • To reduce animation (users with reduced motion) the media query respects preference.
+       • For best visual fidelity use a modern browser (Chrome, Edge, Safari, Firefox).
+  -->
+</body>
+</html>
